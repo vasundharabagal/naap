@@ -1,0 +1,308 @@
+import { describe, expect, it } from "vitest";
+import { TAILORING_RULES } from "../src/rules.js";
+import { planSize } from "../src/solver.js";
+
+describe("Naap size solver", () => {
+	it("recommends a size when all garment measurements fit perfectly", () => {
+		const body = {
+			bust: 900,
+			waist: 760,
+			hip: 980,
+			shoulder: 380,
+			length: 1000,
+		};
+
+		const chart = {
+			chartType: "garment",
+			sizes: [
+				{
+					label: "S",
+					bust: 1002,
+					waist: 862,
+					hip: 1082,
+					shoulder: 380,
+					length: 1000,
+				},
+				{
+					label: "M",
+					bust: 1050,
+					waist: 910,
+					hip: 1130,
+					shoulder: 400,
+					length: 1000,
+				},
+			],
+		};
+
+		const result = planSize(
+			body,
+			chart,
+			{ fit: "fitted" },
+			{},
+			TAILORING_RULES,
+		);
+
+		expect(result.verdict).toBe("buy");
+		expect(result.size).toBe("S");
+		expect(result.alterations).toEqual([]);
+	});
+});
+it("rejects a size that needs more let-out than allowed", () => {
+	const body = {
+		bust: 900,
+		waist: 760,
+		hip: 980,
+		shoulder: 380,
+		length: 1000,
+	};
+
+	const chart = {
+		chartType: "garment",
+		sizes: [
+			{
+				label: "S",
+				bust: 950,
+				waist: 862,
+				hip: 1082,
+				shoulder: 380,
+				length: 1000,
+			},
+		],
+	};
+
+	const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+
+	expect(result.verdict).toBe("skip");
+});
+
+it("rejects a size that needs more take-in than allowed", () => {
+	const body = {
+		bust: 900,
+		waist: 760,
+		hip: 980,
+		shoulder: 380,
+		length: 1000,
+	};
+
+	const chart = {
+		chartType: "garment",
+		sizes: [
+			{
+				label: "S",
+				bust: 1002,
+				waist: 950,
+				hip: 1082,
+				shoulder: 380,
+				length: 1000,
+			},
+		],
+	};
+
+	const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+
+	expect(result.verdict).toBe("skip");
+});
+
+it("does not narrow an embroidered shoulder", () => {
+	const body = {
+		bust: 900,
+		waist: 760,
+		hip: 980,
+		shoulder: 380,
+		length: 1000,
+	};
+
+	const chart = {
+		chartType: "garment",
+		sizes: [
+			{
+				label: "S",
+				bust: 1002,
+				waist: 862,
+				hip: 1082,
+				shoulder: 410,
+				length: 1000,
+			},
+		],
+	};
+
+	const result = planSize(
+		body,
+		chart,
+		{ fit: "fitted", embroidered: { shoulder: true } },
+		{},
+		TAILORING_RULES,
+	);
+
+	expect(result.verdict).toBe("skip");
+});
+
+it("does not shorten a bordered hem", () => {
+	const body = {
+		bust: 900,
+		waist: 760,
+		hip: 980,
+		shoulder: 380,
+		length: 1000,
+	};
+
+	const chart = {
+		chartType: "garment",
+		sizes: [
+			{
+				label: "S",
+				bust: 1002,
+				waist: 862,
+				hip: 1082,
+				shoulder: 380,
+				length: 1050,
+			},
+		],
+	};
+
+	const result = planSize(
+		body,
+		chart,
+		{ fit: "fitted", embroidered: { hem: true } },
+		{},
+		TAILORING_RULES,
+	);
+
+	expect(result.verdict).toBe("skip");
+});
+
+it("uses community calibration after five measurements", () => {
+	const body = {
+		bust: 900,
+		waist: 760,
+		hip: 980,
+		shoulder: 380,
+		length: 1000,
+	};
+
+	const chart = {
+		chartType: "garment",
+		sizes: [
+			{
+				label: "S",
+				bust: 1002,
+				waist: 862,
+				hip: 1082,
+				shoulder: 380,
+				length: 1000,
+			},
+		],
+	};
+
+	const measured = {
+		S: {
+			bust: { medianMm: 950, count: 5 },
+		},
+	};
+
+	const result = planSize(
+		body,
+		chart,
+		{ fit: "fitted" },
+		measured,
+		TAILORING_RULES,
+	);
+
+	expect(result.verdict).toBe("skip");
+});
+it("identifies the part that rules out the next smaller size", () => {
+	const chart = {
+		chartType: "garment",
+		sizes: [
+			{
+				label: "S",
+				bust: 950,
+				waist: 862,
+				hip: 1082,
+				shoulder: 380,
+				length: 1000,
+			},
+			{
+				label: "M",
+				bust: 1002,
+				waist: 862,
+				hip: 1082,
+				shoulder: 380,
+				length: 1000,
+			},
+		],
+	};
+
+	const body = {
+		bust: 900,
+		waist: 760,
+		hip: 980,
+		shoulder: 380,
+		length: 1000,
+	};
+
+	const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+
+	expect(result.verdict).toBe("buy");
+	expect(result.size).toBe("M");
+	expect(result.decidingPart).toBe("bust");
+});
+it("recommends lengthening when the garment is too short", () => {
+	const body = {
+		bust: 900,
+		waist: 760,
+		hip: 980,
+		shoulder: 380,
+		length: 1000,
+	};
+
+	const chart = {
+		chartType: "garment",
+		sizes: [
+			{
+				label: "S",
+				bust: 1002,
+				waist: 862,
+				hip: 1082,
+				shoulder: 380,
+				length: 980,
+			},
+		],
+	};
+
+	const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+
+	expect(result.verdict).toBe("buy");
+	expect(result.alterations).toContainEqual({
+		part: "length",
+		action: "lengthen",
+		mm: 20,
+	});
+});
+it("rejects lengthening beyond the allowed limit", () => {
+	const body = {
+		bust: 900,
+		waist: 760,
+		hip: 980,
+		shoulder: 380,
+		length: 1000,
+	};
+
+	const chart = {
+		chartType: "garment",
+		sizes: [
+			{
+				label: "S",
+				bust: 1002,
+				waist: 862,
+				hip: 1082,
+				shoulder: 380,
+				length: 970,
+			},
+		],
+	};
+
+	const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+
+	expect(result.verdict).toBe("skip");
+});
