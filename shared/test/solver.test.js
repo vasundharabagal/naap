@@ -62,7 +62,13 @@ describe("Naap size solver", () => {
 			],
 		};
 
-		const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+		const result = planSize(
+			body,
+			chart,
+			{ fit: "fitted" },
+			{},
+			TAILORING_RULES,
+		);
 
 		expect(result.verdict).toBe("skip");
 	});
@@ -82,7 +88,13 @@ describe("Naap size solver", () => {
 			],
 		};
 
-		const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+		const result = planSize(
+			body,
+			chart,
+			{ fit: "fitted" },
+			{},
+			TAILORING_RULES,
+		);
 
 		expect(result.verdict).toBe("skip");
 	});
@@ -194,7 +206,13 @@ describe("Naap size solver", () => {
 			],
 		};
 
-		const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+		const result = planSize(
+			body,
+			chart,
+			{ fit: "fitted" },
+			{},
+			TAILORING_RULES,
+		);
 
 		expect(result.verdict).toBe("buy");
 		expect(result.size).toBe("M");
@@ -216,7 +234,13 @@ describe("Naap size solver", () => {
 			],
 		};
 
-		const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+		const result = planSize(
+			body,
+			chart,
+			{ fit: "fitted" },
+			{},
+			TAILORING_RULES,
+		);
 
 		expect(result.verdict).toBe("buy");
 		expect(result.alterations).toContainEqual({
@@ -241,7 +265,13 @@ describe("Naap size solver", () => {
 			],
 		};
 
-		const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+		const result = planSize(
+			body,
+			chart,
+			{ fit: "fitted" },
+			{},
+			TAILORING_RULES,
+		);
 
 		expect(result.verdict).toBe("skip");
 	});
@@ -269,7 +299,13 @@ describe("Naap size solver", () => {
 			],
 		};
 
-		const result = planSize(body, chart, { fit: "fitted" }, {}, TAILORING_RULES);
+		const result = planSize(
+			body,
+			chart,
+			{ fit: "fitted" },
+			{},
+			TAILORING_RULES,
+		);
 
 		expect(result.verdict).toBe("buy");
 		expect(result.size).toBe("Z");

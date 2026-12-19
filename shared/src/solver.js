@@ -1,11 +1,11 @@
 const PARTS = ["bust", "waist", "hip", "shoulder", "length"];
 
 const DIFFICULTY = {
-	bust: 1,
-	waist: 1,
-	hip: 1,
-	shoulder: 3,
-	length: 0.5,
+	shoulder: 4,
+	bust: 3,
+	waist: 2,
+	hip: 2,
+	length: 1,
 };
 
 function getLimit(part, action, options, rules) {
@@ -161,7 +161,14 @@ export function planSize(body, chart, options, measured = {}, rules) {
 
 	const smallerSize = evaluated[chosenIndex - 1];
 
-	const decidingPart = smallerSize?.rejected[0]?.part ?? null;
+	const decidingPart =
+		chosenIndex === 0
+			? chosen.alterations.length === 0
+				? null
+				: chosen.alterations.reduce((best, alteration) =>
+						alteration.mm > best.mm ? alteration : best,
+					).part
+			: (smallerSize?.rejected[0]?.part ?? null);
 
 	return {
 		verdict: "buy",
