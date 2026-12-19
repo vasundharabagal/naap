@@ -55,6 +55,7 @@ function evaluateSize(body, size, chart, options, measured, rules) {
 		}
 
 		const calibrated = measured?.[size.label]?.[part];
+
 		const useCalibration =
 			calibrated?.count >= rules.calibrationMinCount &&
 			Number.isFinite(calibrated.medianMm);
@@ -128,15 +129,18 @@ export function planSize(body, chart, options, measured = {}, rules) {
 		evaluateSize(body, size, chart, options, measured, rules),
 	);
 
+	// Preserve the chart's original order for the final size tie-breaker.
+	const sizeOrder = new Map(
+		chart.sizes.map((size, index) => [size.label, index]),
+	);
+
 	const fixable = evaluated
 		.filter((item) => item.fixable)
 		.sort(
 			(a, b) =>
 				a.score - b.score ||
 				a.totalMm - b.totalMm ||
-				a.size.localeCompare(b.size, undefined, {
-					numeric: true,
-				}),
+				sizeOrder.get(a.size) - sizeOrder.get(b.size),
 		);
 
 	if (fixable.length === 0) {
