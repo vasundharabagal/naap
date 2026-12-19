@@ -31,8 +31,8 @@ describe("Health API", () => {
 
 		expect(response.status).toBe(200);
 		expect(data).toEqual({
-			success: true,
-			message: "Naap API is running",
+			ok: true,
+			db: "disconnected",
 		});
 	});
 });

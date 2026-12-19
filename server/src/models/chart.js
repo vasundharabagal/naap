@@ -50,16 +50,6 @@ const chartSchema = new mongoose.Schema(
 						new Set(sizes.map((size) => size.label)).size === sizes.length,
 					message: "Size labels must be unique",
 				},
-				{
-					validator: (sizes) =>
-						["bust", "waist", "hip"].every((part) =>
-							sizes.every(
-								(size, index) =>
-									index === 0 || size[part] > sizes[index - 1][part],
-							),
-						),
-					message: "Bust, waist and hip measurements must increase with size",
-				},
 			],
 		},
 
@@ -79,6 +69,29 @@ const chartSchema = new mongoose.Schema(
 		timestamps: true,
 	},
 );
+
+chartSchema.pre("validate", function checkIncreasingSizes() {
+	if (!Array.isArray(this.sizes)) return;
+
+	for (let i = 1; i < this.sizes.length; i++) {
+		const prev = this.sizes[i - 1];
+		const curr = this.sizes[i];
+
+		for (const part of ["bust", "waist", "hip"]) {
+			if (
+				Number.isFinite(prev[part]) &&
+				Number.isFinite(curr[part]) &&
+				curr[part] <= prev[part]
+			) {
+				this.invalidate(
+					"sizes",
+					`Row ${i + 1} (${curr.label}): ${part} must be larger than ${prev.label}`,
+				);
+				return;
+			}
+		}
+	}
+});
 
 chartSchema.index({ brand: 1, category: 1 }, { unique: true });
 
