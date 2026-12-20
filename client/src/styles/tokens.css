@@ -1,0 +1,82 @@
+:root {
+	/* Naap visual identity */
+	--color-ink: #29211f;
+	--color-paper: #fffaf0;
+	--color-tape: #f4d35e;
+	--color-vermilion: #e94f37;
+	--color-maroon: #572b32;
+
+	/* Typography */
+	--font-body: system-ui, sans-serif;
+	--font-display: Impact, "Arial Narrow", sans-serif;
+
+	/* Layout */
+	--content-width: 480px;
+	--page-padding: 20px;
+
+	/* Accessibility */
+	--focus-outline: 3px solid var(--color-vermilion);
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	font-family: var(--font-body);
+	color: var(--color-ink);
+	background: var(--color-paper);
+}
+
+body {
+	margin: 0;
+	min-width: 320px;
+	min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+	font: inherit;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+	-webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+	outline: var(--focus-outline);
+	outline-offset: 3px;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		/* biome-ignore lint/complexity/noImportantStyles: Required for reduced-motion accessibility. */
+		scroll-behavior: auto !important;
+
+		/* biome-ignore lint/complexity/noImportantStyles: Required for reduced-motion accessibility. */
+		animation-duration: 0.01ms !important;
+
+		/* biome-ignore lint/complexity/noImportantStyles: Required for reduced-motion accessibility. */
+		transition-duration: 0.01ms !important;
+	}
+}

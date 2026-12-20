@@ -1,0 +1,195 @@
+.page {
+	width: min(100% - 32px, 760px);
+	margin: 0 auto;
+	padding: 48px 0;
+}
+
+.header {
+	margin-bottom: 32px;
+}
+
+.brand {
+	font-size: 28px;
+	font-weight: 900;
+	letter-spacing: 4px;
+}
+
+.eyebrow {
+	margin-top: 28px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 2px;
+}
+
+.header h1 {
+	margin: 12px 0;
+	font-size: clamp(30px, 5vw, 46px);
+	line-height: 1.1;
+}
+
+.description,
+.sectionHeading p {
+	color: #777;
+	line-height: 1.6;
+}
+
+.card {
+	padding: 28px;
+	border: 1px solid #e7e1d8;
+	border-radius: 12px;
+	background: #fff;
+}
+
+.sectionHeading {
+	margin-bottom: 24px;
+}
+
+.sectionHeading h2,
+.history h2 {
+	margin: 0;
+	font-size: 22px;
+}
+
+.fieldset {
+	padding: 0;
+	border: 0;
+}
+
+.fieldset legend {
+	margin-bottom: 12px;
+	font-weight: 700;
+}
+
+.unitSelector {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+}
+
+.unitSelector label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+}
+
+.measurements {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 22px;
+	margin-top: 24px;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.field label {
+	display: flex;
+	justify-content: space-between;
+	font-weight: 700;
+}
+
+.hindi {
+	color: #888;
+	font-weight: 400;
+}
+
+.field input {
+	width: 100%;
+	min-height: 48px;
+	padding: 12px;
+	border: 1px solid #d8d1c7;
+	border-radius: 7px;
+	font: inherit;
+}
+
+.field input:focus-visible,
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+	outline: 3px solid #b76b79;
+	outline-offset: 3px;
+}
+
+.error {
+	color: #b42318;
+	font-size: 13px;
+}
+
+.saveButton {
+	width: 100%;
+	min-height: 50px;
+	margin-top: 28px;
+	border: 0;
+	border-radius: 7px;
+	background: #292522;
+	color: white;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.saveButton:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+.help {
+	margin-top: 22px;
+	color: #666;
+	line-height: 1.6;
+}
+
+.help summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.history {
+	margin-top: 42px;
+}
+
+.empty {
+	margin-top: 16px;
+	color: #777;
+}
+
+.planList {
+	display: grid;
+	gap: 12px;
+	margin-top: 18px;
+}
+
+.plan {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 18px;
+	border: 1px solid #e7e1d8;
+	border-radius: 9px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.plan p {
+	margin: 6px 0 0;
+	color: #888;
+	font-size: 13px;
+}
+
+@media (max-width: 520px) {
+	.page {
+		padding: 28px 0;
+	}
+
+	.card {
+		padding: 20px;
+	}
+
+	.measurements {
+		grid-template-columns: 1fr;
+	}
+}

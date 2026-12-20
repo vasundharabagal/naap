@@ -1,0 +1,135 @@
+.tapeCard {
+	padding: 14px 16px;
+	border: 1px solid #e7e1d8;
+	border-radius: 10px;
+	background: #fff;
+}
+
+.deciding {
+	border: 2px solid var(--color-vermilion);
+	background: #fff8f5;
+}
+
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 800;
+	text-transform: capitalize;
+}
+
+.badge {
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--color-vermilion);
+	color: var(--color-paper);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+}
+
+.youLabel {
+	font-size: 13px;
+	color: var(--color-maroon);
+	font-weight: 600;
+}
+
+.track {
+	position: relative;
+	height: 52px;
+	border-radius: 6px;
+	background:
+		repeating-linear-gradient(
+			90deg,
+			rgba(41, 33, 31, 0.14) 0,
+			rgba(41, 33, 31, 0.14) 1px,
+			transparent 1px,
+			transparent 10%
+		),
+		var(--color-tape);
+	border: 1px solid #d9b842;
+}
+
+.window {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	background: rgba(87, 43, 50, 0.14);
+	border-left: 1px dashed var(--color-maroon);
+	border-right: 1px dashed var(--color-maroon);
+}
+
+.youPin {
+	position: absolute;
+	top: -4px;
+	bottom: -4px;
+	width: 3px;
+	background: var(--color-vermilion);
+	transform: translateX(-50%);
+}
+
+.mark {
+	position: absolute;
+	top: 50%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	transform: translate(-50%, -50%);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.dot {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	border: 2px solid var(--color-ink);
+	background: #fff;
+}
+
+.chosen .dot {
+	background: var(--color-maroon);
+	border-color: var(--color-maroon);
+	transform: scale(1.2);
+}
+
+.ok .dot {
+	background: var(--color-paper);
+	border-color: var(--color-ink);
+}
+
+.rejected .dot {
+	background: transparent;
+	border-color: var(--color-vermilion);
+}
+
+.markLabel {
+	margin-top: 2px;
+	line-height: 1;
+	color: var(--color-ink);
+	white-space: nowrap;
+}
+
+.rejected .markLabel {
+	color: var(--color-vermilion);
+	text-decoration: line-through;
+}
+
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 8px 0 0;
+	color: #5b524d;
+	font-size: 12px;
+}

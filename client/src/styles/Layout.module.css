@@ -1,0 +1,122 @@
+.skipLink {
+	position: fixed;
+	top: -100px;
+	left: 12px;
+	z-index: 100;
+	padding: 12px 16px;
+	border-radius: 8px;
+	background: var(--color-ink);
+	color: var(--color-paper);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.skipLink:focus {
+	top: 12px;
+}
+
+.header {
+	border-bottom: 1px solid #e7e1d8;
+	background: var(--color-paper);
+}
+
+.headerInner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	width: min(100% - 32px, 760px);
+	margin: 0 auto;
+	padding: 10px 0;
+}
+
+.brand {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-family: var(--font-display);
+	font-size: 22px;
+	letter-spacing: 3px;
+	color: var(--color-ink);
+	text-decoration: none;
+}
+
+.nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.navLink,
+.logoutButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0 12px;
+	border-radius: 8px;
+	color: var(--color-ink);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.navLink:hover {
+	background: #f3ece0;
+}
+
+.logoutButton {
+	border: 1px solid #d8d1c7;
+	background: #fff;
+	cursor: pointer;
+}
+
+.logoutButton:hover {
+	background: #f3ece0;
+}
+
+.errorPage {
+	width: min(100% - 32px, 560px);
+	margin: 0 auto;
+	padding: 48px 0;
+}
+
+.errorCard {
+	padding: 24px;
+	border: 1px solid #e7e1d8;
+	border-radius: 12px;
+	background: #fff;
+}
+
+.errorStatus {
+	margin: 0 0 8px;
+	color: var(--color-vermilion);
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+}
+
+.errorCard h1 {
+	margin: 0 0 12px;
+	font-size: 28px;
+}
+
+.errorCard p {
+	line-height: 1.5;
+}
+
+.errorLink {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	margin-top: 12px;
+	padding: 0 18px;
+	border-radius: 8px;
+	background: var(--color-ink);
+	color: var(--color-paper);
+	font-weight: 700;
+	text-decoration: none;
+}
