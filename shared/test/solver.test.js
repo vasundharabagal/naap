@@ -311,4 +311,92 @@ describe("Naap size solver", () => {
 		expect(result.size).toBe("Z");
 		expect(result.alterations).toEqual([]);
 	});
+
+	it("takes in an 8mm shoulder slack when unembroidered and skips when embroidered", () => {
+		const chart = {
+			chartType: "garment",
+			sizes: [
+				{
+					label: "S",
+					bust: 1002,
+					waist: 862,
+					hip: 1082,
+					shoulder: 388,
+					length: 1000,
+				},
+			],
+		};
+
+		const plain = planSize(
+			body,
+			chart,
+			{ fit: "fitted", embroidered: { shoulder: false } },
+			{},
+			TAILORING_RULES,
+		);
+		const embroidered = planSize(
+			body,
+			chart,
+			{ fit: "fitted", embroidered: { shoulder: true } },
+			{},
+			TAILORING_RULES,
+		);
+
+		expect(plain.verdict).toBe("buy");
+		expect(plain.alterations).toContainEqual({
+			part: "shoulder",
+			action: "take_in",
+			mm: 8,
+		});
+		expect(embroidered.verdict).toBe("skip");
+	});
+
+	it("enforces shoulder tolerance and take-in boundaries (5mm, 10mm, 11mm)", () => {
+		const makeChart = (shoulder) => ({
+			chartType: "garment",
+			sizes: [
+				{
+					label: "S",
+					bust: 1002,
+					waist: 862,
+					hip: 1082,
+					shoulder,
+					length: 1000,
+				},
+			],
+		});
+
+		const atTolerance = planSize(
+			body,
+			makeChart(385),
+			{ fit: "fitted" },
+			{},
+			TAILORING_RULES,
+		);
+		expect(atTolerance.verdict).toBe("buy");
+		expect(atTolerance.alterations).toEqual([]);
+
+		const atMaxTakeIn = planSize(
+			body,
+			makeChart(390),
+			{ fit: "fitted" },
+			{},
+			TAILORING_RULES,
+		);
+		expect(atMaxTakeIn.verdict).toBe("buy");
+		expect(atMaxTakeIn.alterations).toContainEqual({
+			part: "shoulder",
+			action: "take_in",
+			mm: 10,
+		});
+
+		const overMaxTakeIn = planSize(
+			body,
+			makeChart(391),
+			{ fit: "fitted" },
+			{},
+			TAILORING_RULES,
+		);
+		expect(overMaxTakeIn.verdict).toBe("skip");
+	});
 });

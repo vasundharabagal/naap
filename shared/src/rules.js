@@ -13,6 +13,8 @@ export const TAILORING_RULES = Object.freeze({
 
 	takeInMaxMm: 50,
 	shoulderTakeInMaxMm: 10,
+	// Judgment call: a shoulder has no ease, so it gets a much smaller tolerance than bust, waist and hip.
+	shoulderToleranceMm: 5,
 	looseToleranceMm: 25,
 	lengthenMaxMm: 25,
 

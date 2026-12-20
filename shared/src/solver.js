@@ -75,10 +75,13 @@ function evaluateSize(body, size, chart, options, measured, rules) {
 		let action = null;
 		let amount = 0;
 
+		const tolerance =
+			part === "shoulder" ? rules.shoulderToleranceMm : rules.looseToleranceMm;
+
 		if (slack < 0) {
 			action = part === "length" ? "lengthen" : "let_out";
 			amount = Math.abs(slack);
-		} else if (slack > rules.looseToleranceMm) {
+		} else if (slack > tolerance) {
 			action = part === "length" ? "shorten" : "take_in";
 			amount = slack;
 		}

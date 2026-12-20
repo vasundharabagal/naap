@@ -13,6 +13,7 @@ describe("Tailoring rules", () => {
 		expect(TAILORING_RULES.takeInMaxMm).toBe(50);
 		expect(TAILORING_RULES.letOutMaxMm).toBe(24);
 		expect(TAILORING_RULES.shoulderTakeInMaxMm).toBe(10);
+		expect(TAILORING_RULES.shoulderToleranceMm).toBe(5);
 		expect(TAILORING_RULES.lengthenMaxMm).toBe(25);
 	});
 

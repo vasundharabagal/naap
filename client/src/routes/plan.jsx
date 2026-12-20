@@ -264,14 +264,14 @@ export function Component() {
 
 			<Chit text={chitText(result)} title="Tailor chit" />
 
-			<div className={styles.actions}>
-				<Link to="/check" className={styles.link}>
-					Check another chart
+			<nav className={styles.actions} aria-label="Next steps">
+				<Link to="/check" className={styles.primaryLink}>
+					Check another kurta
 				</Link>
-				<Link to="/naap" className={styles.link}>
-					Back to measurements
+				<Link to="/naap" className={styles.secondaryLink}>
+					My measurements
 				</Link>
-			</div>
+			</nav>
 		</main>
 	);
 }
