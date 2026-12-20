@@ -43,7 +43,71 @@ function formatEmbroidery(embroidered) {
 	return items.length > 0 ? items.join(", ") : "None";
 }
 
-function snapshotTape(part, plan) {
+function hasFullSnapshot(plan) {
+	const hasBody = PARTS.every((part) => Number.isFinite(plan.body?.[part]));
+	const hasSizes =
+		Array.isArray(plan.sizes) &&
+		plan.sizes.length > 0 &&
+		plan.sizes.every((size) =>
+			PARTS.every((part) => Number.isFinite(size?.[part])),
+		);
+	return hasBody && hasSizes;
+}
+
+function getFixWindow(part, youMm, embroidered, maxMark) {
+	if (part === "shoulder") {
+		const canNarrow =
+			!embroidered.shoulder || TAILORING_RULES.embroideredShoulderCanNarrow;
+		return {
+			minMm: youMm,
+			maxMm: youMm + (canNarrow ? TAILORING_RULES.shoulderTakeInMaxMm : 0),
+		};
+	}
+
+	if (part === "length") {
+		const canLengthen = !embroidered.hem;
+		const canShorten =
+			!embroidered.hem || TAILORING_RULES.borderedHemCanShorten;
+		return {
+			minMm: youMm - (canLengthen ? TAILORING_RULES.lengthenMaxMm : 0),
+			maxMm: canShorten
+				? Math.max(youMm + TAILORING_RULES.looseToleranceMm, maxMark)
+				: youMm + TAILORING_RULES.looseToleranceMm,
+		};
+	}
+
+	return {
+		minMm: youMm - TAILORING_RULES.letOutMaxMm,
+		maxMm: youMm + TAILORING_RULES.takeInMaxMm,
+	};
+}
+
+function fullSnapshotTape(part, plan) {
+	const { body, sizes, fit, embroidered = {}, result } = plan;
+	const hasEase = ["bust", "waist", "hip"].includes(part);
+	// Snapshot omits chartType, so garment ease is assumed for bust/waist/hip.
+	const ease = hasEase ? (TAILORING_RULES.easeMm[fit] ?? 0) : 0;
+	const youMm = body[part] + ease;
+
+	const marks = sizes.map((size) => {
+		const isChosen = result.verdict === "buy" && result.size === size.label;
+		const isRejected = result.rejected.some(
+			(item) => item.size === size.label && item.part === part,
+		);
+		const state = isChosen ? "chosen" : isRejected ? "rejected" : "ok";
+		return { label: size.label, mm: size[part], state };
+	});
+
+	const maxMark = Math.max(youMm, ...marks.map((mark) => mark.mm));
+	return {
+		youMm,
+		marks,
+		fixWindow: getFixWindow(part, youMm, embroidered, maxMark),
+		relative: false,
+	};
+}
+
+function fallbackSnapshotTape(part, plan) {
 	const { result, embroidered = {} } = plan;
 	const alt = result.alterations?.find((item) => item.part === part);
 	const signedMm = alt
@@ -57,32 +121,12 @@ function snapshotTape(part, plan) {
 			? [{ label: result.size, mm: signedMm, state: "chosen" }]
 			: [];
 
-	let fixWindow;
-	if (part === "shoulder") {
-		const canNarrow =
-			!embroidered.shoulder || TAILORING_RULES.embroideredShoulderCanNarrow;
-		fixWindow = {
-			minMm: 0,
-			maxMm: canNarrow ? TAILORING_RULES.shoulderTakeInMaxMm : 0,
-		};
-	} else if (part === "length") {
-		const canLengthen = !embroidered.hem;
-		const canShorten =
-			!embroidered.hem || TAILORING_RULES.borderedHemCanShorten;
-		fixWindow = {
-			minMm: canLengthen ? -TAILORING_RULES.lengthenMaxMm : 0,
-			maxMm: canShorten
-				? Math.max(TAILORING_RULES.looseToleranceMm, signedMm)
-				: TAILORING_RULES.looseToleranceMm,
-		};
-	} else {
-		fixWindow = {
-			minMm: -TAILORING_RULES.letOutMaxMm,
-			maxMm: TAILORING_RULES.takeInMaxMm,
-		};
-	}
-
-	return { marks, fixWindow };
+	return {
+		youMm: 0,
+		marks,
+		fixWindow: getFixWindow(part, 0, embroidered, signedMm),
+		relative: true,
+	};
 }
 
 export async function loader({ params, request }) {
@@ -100,7 +144,6 @@ export async function loader({ params, request }) {
 }
 
 function PlanMeta({ plan }) {
-	const chartLabel = plan.chart?.brand ?? plan.chartId;
 	const fitLabel = plan.fit === "straight" ? "Straight" : "Fitted";
 	const savedDate = new Date(plan.createdAt).toLocaleDateString();
 
@@ -108,10 +151,12 @@ function PlanMeta({ plan }) {
 		<section className={styles.card} aria-label="Plan details">
 			<h2>Saved details</h2>
 			<dl className={styles.meta}>
-				<div>
-					<dt>Chart</dt>
-					<dd>{chartLabel}</dd>
-				</div>
+				{plan.brand && (
+					<div>
+						<dt>Brand</dt>
+						<dd>{plan.brand}</dd>
+					</div>
+				)}
 				<div>
 					<dt>Fit</dt>
 					<dd>{fitLabel}</dd>
@@ -191,21 +236,23 @@ export function Component() {
 			<PlanMeta plan={plan} />
 
 			<section className={styles.card} aria-label="Snapshot fit tapes">
-				<h2>Alteration window</h2>
+				<h2>{hasFullSnapshot(plan) ? "Fit tapes" : "Alteration window"}</h2>
 				<div className={styles.tapes}>
 					{PARTS.map((part) => {
-						const { marks, fixWindow } = snapshotTape(part, plan);
+						const tape = hasFullSnapshot(plan)
+							? fullSnapshotTape(part, plan)
+							: fallbackSnapshotTape(part, plan);
 						return (
 							<Tape
 								key={part}
 								part={PART_LABELS[part]}
 								unit={unit}
-								youMm={0}
-								marks={marks}
-								fixWindow={fixWindow}
+								youMm={tape.youMm}
+								marks={tape.marks}
+								fixWindow={tape.fixWindow}
 								deciding={result.decidingPart === part}
-								targetLabel="Your target"
-								relative
+								targetLabel={tape.relative ? "Your target" : "Target"}
+								relative={tape.relative}
 							/>
 						);
 					})}

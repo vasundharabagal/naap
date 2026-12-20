@@ -106,14 +106,6 @@
 	font: inherit;
 }
 
-.field input:focus-visible,
-button:focus-visible,
-a:focus-visible,
-summary:focus-visible {
-	outline: 3px solid #b76b79;
-	outline-offset: 3px;
-}
-
 .error {
 	color: #b42318;
 	font-size: 13px;

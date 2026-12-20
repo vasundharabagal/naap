@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
 	Form,
 	redirect,
@@ -8,6 +9,7 @@ import {
 } from "react-router";
 import { fromMm, toMm } from "../../../shared/src/units.js";
 import { ApiError, api } from "../api.js";
+import { parseMeasurement } from "../lib/parseMeasurement.js";
 import styles from "../styles/Naap.module.css";
 
 const PARTS = [
@@ -18,34 +20,28 @@ const PARTS = [
 	{ id: "length", label: "Length", hindi: "लंबाई" },
 ];
 
-function parseMeasurement(value) {
-	const input = value.trim();
-
-	const mixed = input.match(/^(\d+)\s+(\d+)\/(\d+)$/);
-
-	if (mixed) {
-		const denominator = Number(mixed[3]);
-
-		if (!denominator) return NaN;
-
-		return Number(mixed[1]) + Number(mixed[2]) / denominator;
+function buildInitialValues(body, unit) {
+	const values = {};
+	for (const part of PARTS) {
+		const mm = body[part.id];
+		values[part.id] = Number.isFinite(mm) ? String(fromMm(mm, unit)) : "";
 	}
+	return values;
+}
 
-	const fraction = input.match(/^(\d+)\/(\d+)$/);
-
-	if (fraction) {
-		const denominator = Number(fraction[2]);
-
-		if (!denominator) return NaN;
-
-		return Number(fraction[1]) / denominator;
+function convertValues(values, fromUnit, toUnit) {
+	const next = {};
+	for (const part of PARTS) {
+		const raw = values[part.id] ?? "";
+		const parsed = parseMeasurement(raw);
+		if (!raw.trim() || !Number.isFinite(parsed) || parsed <= 0) {
+			next[part.id] = raw;
+			continue;
+		}
+		const mm = toMm(parsed, fromUnit);
+		next[part.id] = String(Number(fromMm(mm, toUnit).toFixed(1)));
 	}
-
-	if (!/^\d+(\.\d+)?$/.test(input)) {
-		return NaN;
-	}
-
-	return Number(input);
+	return next;
 }
 
 export async function loader() {
@@ -119,9 +115,24 @@ export function Component() {
 
 	const submitting = navigation.state === "submitting";
 
-	const unit = user?.unit === "cm" ? "cm" : "in";
+	const initialUnit = user?.unit === "cm" ? "cm" : "in";
 	const body = user?.body ?? {};
 	const plans = plansData?.plans ?? [];
+
+	const [unit, setUnit] = useState(initialUnit);
+	const [values, setValues] = useState(() =>
+		buildInitialValues(body, initialUnit),
+	);
+
+	function handleUnitChange(nextUnit) {
+		if (nextUnit === unit) return;
+		setValues((prev) => convertValues(prev, unit, nextUnit));
+		setUnit(nextUnit);
+	}
+
+	function handleValueChange(partId, nextValue) {
+		setValues((prev) => ({ ...prev, [partId]: nextValue }));
+	}
 
 	return (
 		<main className={styles.page}>
@@ -155,7 +166,8 @@ export function Component() {
 									type="radio"
 									name="unit"
 									value="in"
-									defaultChecked={unit === "in"}
+									checked={unit === "in"}
+									onChange={() => handleUnitChange("in")}
 								/>
 								Inches
 							</label>
@@ -165,20 +177,23 @@ export function Component() {
 									type="radio"
 									name="unit"
 									value="cm"
-									defaultChecked={unit === "cm"}
+									checked={unit === "cm"}
+									onChange={() => handleUnitChange("cm")}
 								/>
 								Centimetres
 							</label>
 						</div>
 
 						{actionData?.errors?.unit && (
-							<p className={styles.error}>{actionData.errors.unit}</p>
+							<p className={styles.error} role="alert">
+								{actionData.errors.unit}
+							</p>
 						)}
 					</fieldset>
 
 					<div className={styles.measurements}>
 						{PARTS.map((part) => {
-							const previousValue = body[part.id];
+							const fieldError = actionData?.errors?.[part.id];
 
 							return (
 								<div className={styles.field} key={part.id}>
@@ -193,21 +208,23 @@ export function Component() {
 										type="text"
 										inputMode="decimal"
 										placeholder={unit === "in" ? "36.5" : "92"}
-										defaultValue={
-											Number.isFinite(previousValue)
-												? fromMm(previousValue, unit)
-												: ""
+										value={values[part.id] ?? ""}
+										onChange={(event) =>
+											handleValueChange(part.id, event.target.value)
 										}
+										aria-invalid={fieldError ? "true" : undefined}
 										aria-describedby={
-											actionData?.errors?.[part.id]
-												? `${part.id}-error`
-												: undefined
+											fieldError ? `${part.id}-error` : undefined
 										}
 									/>
 
-									{actionData?.errors?.[part.id] && (
-										<p id={`${part.id}-error`} className={styles.error}>
-											{actionData.errors[part.id]}
+									{fieldError && (
+										<p
+											id={`${part.id}-error`}
+											className={styles.error}
+											role="alert"
+										>
+											{fieldError}
 										</p>
 									)}
 								</div>
@@ -216,7 +233,9 @@ export function Component() {
 					</div>
 
 					{actionData?.errors?.general && (
-						<p className={styles.error}>{actionData.errors.general}</p>
+						<p className={styles.error} role="alert">
+							{actionData.errors.general}
+						</p>
 					)}
 
 					<button
@@ -260,6 +279,7 @@ export function Component() {
 											: "SKIP IT"}
 									</strong>
 
+									{plan.brand && <p>{plan.brand}</p>}
 									<p>{new Date(plan.createdAt).toLocaleDateString()}</p>
 								</div>
 

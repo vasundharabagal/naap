@@ -136,13 +136,11 @@ export function shouldRevalidate({
 }
 
 async function handleSavePlan(formData) {
-	const chartId = formData.get("chartId");
-	const fit = formData.get("fit");
 	const response = await api("/api/plans", {
 		method: "POST",
 		body: JSON.stringify({
-			chartId,
-			fit,
+			chartId: formData.get("chartId"),
+			fit: formData.get("fit"),
 			embroidered: {
 				shoulder: formData.get("shoulder") === "on",
 				hem: formData.get("hem") === "on",
@@ -150,12 +148,9 @@ async function handleSavePlan(formData) {
 		}),
 	});
 
-	// POST /api/plans returns { result, chit } without the new plan id.
-	const { plans } = await api("/api/plans");
-	const saved = plans?.find(
-		(plan) => plan.chartId === chartId && plan.fit === fit,
-	);
-	if (saved?._id) return redirect(`/plans/${encodeURIComponent(saved._id)}`);
+	if (response.planId) {
+		return redirect(`/plans/${encodeURIComponent(response.planId)}`);
+	}
 
 	return { intent: "save", result: response.result, chit: response.chit };
 }

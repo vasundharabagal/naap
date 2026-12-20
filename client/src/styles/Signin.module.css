@@ -1,0 +1,113 @@
+.page {
+	display: grid;
+	place-items: center;
+	min-height: 100vh;
+	padding: 20px;
+	background: var(--color-paper);
+}
+
+.card {
+	width: min(100%, 420px);
+	padding: 24px;
+	border: 2px solid var(--color-maroon);
+	border-top: 8px solid var(--color-tape);
+	border-radius: 14px;
+	background: #fff;
+}
+
+.title {
+	margin: 0 0 8px;
+	color: var(--color-maroon);
+	font-family: var(--font-display);
+	font-size: clamp(30px, 8vw, 40px);
+	letter-spacing: 1px;
+	line-height: 1.05;
+}
+
+.subtitle {
+	margin: 0 0 22px;
+	color: var(--color-ink);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.form {
+	display: flex;
+	flex-direction: column;
+}
+
+.label {
+	margin: 14px 0 6px;
+	color: var(--color-ink);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.label:first-of-type {
+	margin-top: 0;
+}
+
+.input {
+	width: 100%;
+	min-height: 44px;
+	padding: 10px 12px;
+	border: 1.5px solid #cbbca4;
+	border-radius: 8px;
+	background: var(--color-paper);
+	color: var(--color-ink);
+}
+
+.input[aria-invalid="true"] {
+	border-color: var(--color-vermilion);
+}
+
+.error {
+	margin: 6px 0 0;
+	color: #b42318;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.primaryButton,
+.secondaryButton {
+	width: 100%;
+	min-height: 44px;
+	padding: 10px 16px;
+	border-radius: 8px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.primaryButton {
+	margin-top: 22px;
+	border: 0;
+	background: var(--color-maroon);
+	color: var(--color-paper);
+}
+
+.secondaryButton {
+	margin-top: 10px;
+	border: 2px solid var(--color-maroon);
+	background: var(--color-tape);
+	color: var(--color-maroon);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+.primaryButton:hover:not(:disabled) {
+	background: var(--color-ink);
+}
+
+.secondaryButton:hover:not(:disabled) {
+	background: #f8e082;
+}
+
+@media (min-width: 480px) {
+	.card {
+		padding: 32px;
+	}
+}
