@@ -60,15 +60,22 @@ router.post("/", async (req, res) => {
 		TAILORING_RULES,
 	);
 
-	await Plan.create({
+	const plan = await Plan.create({
 		userId: req.user._id,
 		chartId: chart._id,
 		fit,
 		embroidered: options.embroidered,
+		brand: chart.brand,
+		body: req.user.body.toObject(),
+		sizes: chart.sizes.map((size) => size.toObject()),
 		result,
 	});
 
-	res.status(201).json({ result, chit: chitText(result) });
+	res.status(201).json({
+		planId: plan._id.toString(),
+		result,
+		chit: chitText(result),
+	});
 });
 
 router.get("/", async (req, res) => {

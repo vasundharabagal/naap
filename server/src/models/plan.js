@@ -62,6 +62,29 @@ const resultSchema = new mongoose.Schema(
 	{ _id: false },
 );
 
+const snapshotBodySchema = new mongoose.Schema(
+	{
+		bust: { type: Number },
+		waist: { type: Number },
+		hip: { type: Number },
+		shoulder: { type: Number },
+		length: { type: Number },
+	},
+	{ _id: false },
+);
+
+const snapshotSizeSchema = new mongoose.Schema(
+	{
+		label: { type: String, trim: true },
+		bust: { type: Number },
+		waist: { type: Number },
+		hip: { type: Number },
+		shoulder: { type: Number },
+		length: { type: Number },
+	},
+	{ _id: false },
+);
+
 const planSchema = new mongoose.Schema(
 	{
 		userId: {
@@ -85,6 +108,19 @@ const planSchema = new mongoose.Schema(
 		embroidered: {
 			shoulder: { type: Boolean, default: false },
 			hem: { type: Boolean, default: false },
+		},
+
+		brand: {
+			type: String,
+			trim: true,
+		},
+
+		body: {
+			type: snapshotBodySchema,
+		},
+
+		sizes: {
+			type: [snapshotSizeSchema],
 		},
 
 		result: {

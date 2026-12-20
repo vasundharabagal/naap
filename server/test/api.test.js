@@ -153,6 +153,7 @@ describe("Naap API end-to-end", () => {
 			.send({ chartId, fit: "fitted", embroidered: { shoulder: false } });
 
 		expect(res.status).toBe(201);
+		expect(res.body.planId).toBeTruthy();
 		expect(res.body.result.verdict).toBe("buy");
 		expect(res.body.result.size).toBe("S");
 		expect(res.body.chit).toContain("Size S");
@@ -161,7 +162,13 @@ describe("Naap API end-to-end", () => {
 		expect(dbPlans).toHaveLength(1);
 		expect(dbPlans[0].result.verdict).toBe("buy");
 		expect(dbPlans[0].result.size).toBe("S");
-		firstPlanId = dbPlans[0]._id.toString();
+		expect(dbPlans[0]._id.toString()).toBe(res.body.planId);
+		expect(dbPlans[0].brand).toBe("Fabindia");
+		expect(dbPlans[0].body.toObject()).toEqual(BODY);
+		expect(dbPlans[0].sizes.map((size) => size.toObject())).toEqual(
+			VALID_CHART.sizes,
+		);
+		firstPlanId = res.body.planId;
 	});
 
 	it("does not apply calibration until 5 measurements exist", async () => {
