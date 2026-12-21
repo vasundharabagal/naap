@@ -67,11 +67,11 @@ function Header() {
 					NAAP
 				</Link>
 				<nav className={styles.nav} aria-label="Main navigation">
-					<Link to="/check" className={styles.navLink}>
-						Check fit
-					</Link>
 					<Link to="/naap" className={styles.navLink}>
 						Measurements
+					</Link>
+					<Link to="/check" className={styles.navLink}>
+						Check fit
 					</Link>
 					<Link to="/charts/new" className={styles.navLink}>
 						Add chart
