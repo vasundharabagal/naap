@@ -73,7 +73,8 @@ git clone https://github.com/vasundharabagal/naap.git
 cd naap
 npm install
 docker compose up -d
-cp server/.env.example server/.env   
+cp server/.env.example server/.env
+On Windows PowerShell, use copy server\.env.example server\.env  
 ```
 
 Start the backend and frontend in two terminals:
